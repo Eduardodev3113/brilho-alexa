@@ -1,0 +1,14 @@
+# Python (lado Alexa) 
+alexa-integration/assistente_alexa/venv/ 
+alexa-integration/assistente_alexa/__pycache__/ 
+alexa-integration/**/__pycache__/ 
+*.pyc 
+alexa-integration/assistente_alexa/.env 
+ 
+# Executaveis baixados 
+alexa-integration/assistente_alexa/ngrok.exe 
+ 
+# Node (lado brilho-app) 
+brilho-app/node_modules/ 
+brilho-app/dist/ 
+brilho-app/src-tauri/target/ 

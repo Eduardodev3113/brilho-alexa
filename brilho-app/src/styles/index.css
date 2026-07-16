@@ -1,0 +1,125 @@
+:root {
+  /* ---- Cor ---- */
+  --bg-base: #12151c;
+  --bg-elevated: #1a1f2b;
+  --bg-elevated-hover: #212739;
+  --border-subtle: #262c3d;
+
+  --accent: #f0a868;
+  --accent-dim: #8a5a2b;
+  --accent-glow: rgba(240, 168, 104, 0.35);
+
+  --text-primary: #eae6df;
+  --text-muted: #7c8299;
+  --text-faint: #4b5165;
+
+  /* ---- Tipografia ---- */
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+
+  color-scheme: dark;
+}
+
+/* Modo claro - ativado via document.documentElement.dataset.theme no
+   App.tsx, de acordo com o que estiver salvo em settings.theme. Troca só
+   as cores; tipografia e espaçamento continuam os mesmos. */
+[data-theme="light"] {
+  --bg-base: #f4f1ec;
+  --bg-elevated: #ffffff;
+  --bg-elevated-hover: #ece6da;
+  --border-subtle: #e1dacb;
+
+  --accent: #d9822b;
+  --accent-dim: #f2d3ab;
+  --accent-glow: rgba(217, 130, 43, 0.25);
+
+  --text-primary: #2b2a26;
+  --text-muted: #6f6a5e;
+  --text-faint: #a29c8c;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+}
+
+#root {
+  height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Foco visível para acessibilidade via teclado */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* O dial é redondo, então usamos um anel circular (box-shadow) em vez do
+   contorno quadrado padrão do navegador. */
+.dial:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 0 0 1px var(--accent);
+  border-radius: 50%;
+}
+
+::selection {
+  background: var(--accent-glow);
+}
+
+/* --- Scrollbars -------------------------------------------------------
+   Sem isso, qualquer área com overflow (ex.: a tela de configurações)
+   mostra a barra de rolagem padrão do sistema - cinza, larga, sem nada a
+   ver com o resto da interface. Aqui ela vira uma trilha fina e discreta,
+   com o "polegar" na cor de destaque do app, nos dois motores de
+   renderização (WebView2/Chromium via ::-webkit-scrollbar, Firefox via
+   scrollbar-width/scrollbar-color). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-subtle);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-faint);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
