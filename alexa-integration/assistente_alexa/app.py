@@ -97,7 +97,7 @@ class DesligarIntentHandler(AbstractRequestHandler):
         session_attr = handler_input.attributes_manager.session_attributes
         session_attr["aguardando_confirmacao"] = "desligar"
         handler_input.attributes_manager.session_attributes = session_attr
-        resposta = "Diga a senha para confirmar: zero zero, desligar"
+        resposta = "Confirma esse comando dizendo a senha"
         return (
             handler_input.response_builder
             .speak(resposta)
@@ -116,7 +116,7 @@ class ReiniciarIntentHandler(AbstractRequestHandler):
         session_attr = handler_input.attributes_manager.session_attributes
         session_attr["aguardando_confirmacao"] = "reiniciar"
         handler_input.attributes_manager.session_attributes = session_attr
-        resposta = "Diga a senha para confirmar: zero zero, reiniciar"
+        resposta = "Confirma esse comando dizendo a senha"
         return (
             handler_input.response_builder
             .speak(resposta)
