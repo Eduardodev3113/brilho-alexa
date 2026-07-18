@@ -69,7 +69,7 @@ class ComandoHandler(AbstractRequestHandler):
 
     def handle(self, handler_input):
         slots = handler_input.request_envelope.request.intent.slots
-        comando = slots["comando"].value
+        comando = slots["comando"].value or ""
         print(f"SLOT RECEBIDO (ComandoIntent): '{comando}'")
         resposta = acoes.executar(comando)
         print(f"RESULTADO: {resposta}")
@@ -78,6 +78,103 @@ class ComandoHandler(AbstractRequestHandler):
             handler_input.response_builder
             .speak(som)
             .ask(som)
+            .response
+        )
+
+
+class DesligarIntentHandler(AbstractRequestHandler):
+    """
+    Primeira etapa do desligamento: não executa nada ainda, só marca
+    na sessão que uma confirmação de 'desligar' está pendente e pede
+    a senha em voz alta (fala de verdade, não bipe, já que é uma
+    instrução que o usuário precisa ouvir).
+    """
+    def can_handle(self, handler_input):
+        return is_intent_name("DesligarIntent")(handler_input)
+
+    def handle(self, handler_input):
+        print("DESLIGAR INTENT CHAMADO! Aguardando senha de confirmação.")
+        session_attr = handler_input.attributes_manager.session_attributes
+        session_attr["aguardando_confirmacao"] = "desligar"
+        handler_input.attributes_manager.session_attributes = session_attr
+        resposta = "Diga a senha para confirmar: zero zero, desligar"
+        return (
+            handler_input.response_builder
+            .speak(resposta)
+            .ask(resposta)
+            .response
+        )
+
+
+class ReiniciarIntentHandler(AbstractRequestHandler):
+    """Mesma ideia do DesligarIntentHandler, mas para reiniciar."""
+    def can_handle(self, handler_input):
+        return is_intent_name("ReiniciarIntent")(handler_input)
+
+    def handle(self, handler_input):
+        print("REINICIAR INTENT CHAMADO! Aguardando senha de confirmação.")
+        session_attr = handler_input.attributes_manager.session_attributes
+        session_attr["aguardando_confirmacao"] = "reiniciar"
+        handler_input.attributes_manager.session_attributes = session_attr
+        resposta = "Diga a senha para confirmar: zero zero, reiniciar"
+        return (
+            handler_input.response_builder
+            .speak(resposta)
+            .ask(resposta)
+            .response
+        )
+
+
+class CancelarDesligamentoIntentHandler(AbstractRequestHandler):
+    def can_handle(self, handler_input):
+        return is_intent_name("CancelarDesligamentoIntent")(handler_input)
+
+    def handle(self, handler_input):
+        session_attr = handler_input.attributes_manager.session_attributes
+        session_attr.pop("aguardando_confirmacao", None)
+        handler_input.attributes_manager.session_attributes = session_attr
+        resposta = acoes.cancelar_desligamento()
+        print(f"RESULTADO: {resposta}")
+        return (
+            handler_input.response_builder
+            .speak(resposta)
+            .ask("O que mais você quer fazer?")
+            .response
+        )
+
+
+class ConfirmarSenhaIntentHandler(AbstractRequestHandler):
+    """
+    Segunda etapa: recebe a frase '00 <palavra>' (ex: '00 desligar').
+    Só executa o desligamento/reinício de fato se o que foi dito bater
+    com o que estava pendente na sessão - qualquer coisa diferente
+    cancela a ação em vez de executar por engano.
+    """
+    def can_handle(self, handler_input):
+        return is_intent_name("ConfirmarSenhaIntent")(handler_input)
+
+    def handle(self, handler_input):
+        slots = handler_input.request_envelope.request.intent.slots
+        senha_falada = (slots["senha"].value or "").lower().strip()
+
+        session_attr = handler_input.attributes_manager.session_attributes
+        pendente = session_attr.get("aguardando_confirmacao")
+        print(f"SENHA RECEBIDA: '{senha_falada}' | pendente: '{pendente}'")
+
+        if pendente and senha_falada == pendente:
+            resposta = acoes.desligar_pc() if pendente == "desligar" else acoes.reiniciar_pc()
+        elif pendente:
+            resposta = f"Senha incorreta. {pendente.capitalize()} cancelado."
+        else:
+            resposta = "Não havia nenhuma confirmação pendente."
+
+        session_attr.pop("aguardando_confirmacao", None)
+        handler_input.attributes_manager.session_attributes = session_attr
+        print(f"RESULTADO: {resposta}")
+        return (
+            handler_input.response_builder
+            .speak(resposta)
+            .ask("O que mais você quer fazer?")
             .response
         )
 
@@ -187,6 +284,10 @@ class CatchAllExceptionHandler(AbstractExceptionHandler):
 sb.add_request_handler(LaunchHandler())
 sb.add_request_handler(ComandoHandler())
 sb.add_request_handler(BrilhoHandler())
+sb.add_request_handler(DesligarIntentHandler())
+sb.add_request_handler(ReiniciarIntentHandler())
+sb.add_request_handler(CancelarDesligamentoIntentHandler())
+sb.add_request_handler(ConfirmarSenhaIntentHandler())
 sb.add_request_handler(FecharHandler())
 # FallbackHandler tem que ser o ÚLTIMO request handler registrado,
 # porque can_handle sempre retorna True (pega tudo que sobrar).

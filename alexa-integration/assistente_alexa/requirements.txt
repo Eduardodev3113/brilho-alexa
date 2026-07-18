@@ -1,4 +1,4 @@
 flask
 ask-sdk-core
-ask-sdk-flask-ask
+flask-ask-sdk
 python-dotenv
